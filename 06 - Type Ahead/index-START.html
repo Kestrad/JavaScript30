@@ -18,6 +18,48 @@
 <script>
 const endpoint = 'https://gist.githubusercontent.com/Miserlou/c5cd8364bf9b2420bb29/raw/2bf258763cdddd704f8ffd3ea9a3e81d25e2c6f6/cities.json';
 
+
+const cities = [];
+
+fetch(endpoint)
+  .then((res) => {
+    return res.json();
+  })
+  .then((data) => {
+    console.log("assigning cities now: ", data);
+    cities.push(...data);
+  })
+
+function findMatches(input) {
+  return cities.filter(({city, state}) => {
+    lowerInput = input.toLowerCase();
+    return city.toLowerCase().includes(lowerInput) || state.toLowerCase().includes(lowerInput);
+  })
+}
+
+function displayMatches(input) {
+  const allMatches = findMatches(input);
+  const matchesToListItems = allMatches.map(({city, state, population}) => {
+    const regex = new RegExp(input, "gi");
+    const highlightCity = city.replace(regex, `<span class="hl">${input}</span>`);
+    const highlightState = state.replace(regex, `<span class="hl">${input}</span>`);
+    return `
+      <li>
+        <span class="name">${highlightCity}, ${highlightState}</span>
+        <span class="population">${population}</span>
+      </li>
+    `
+  })
+  suggestions.innerHTML = matchesToListItems.join("");
+}
+
+const search = document.querySelector(".search");
+search.addEventListener("input", (event) => {
+  const matches = displayMatches(event.target.value);
+});
+
+const suggestions = document.querySelector(".suggestions");
+
 </script>
 </body>
 </html>
